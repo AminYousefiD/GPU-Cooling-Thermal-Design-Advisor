@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal Design Report</title>
+<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[
+    {left:'$$',right:'$$',display:true}]});"></script>
+<style>
+:root{--bg:#fbfcfd;--card:#fff;--line:#e3e8ee;--ink:#1a2332;--dim:#657a91;
+      --accent:#1a5fb4;--good:#1a7f4b;--warn:#a86800;--bad:#a02020;
+      --code:#f4f6f9;--teach:#f0f6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px 80px}
+header{background:linear-gradient(135deg,#0f2942,#1a5fb4);color:#fff;
+  padding:52px 24px 44px;margin-bottom:8px}
+header h1{margin:0 0 8px;font-size:34px;letter-spacing:-.3px}
+header p{margin:0;opacity:.88;font-size:15px}
+nav{background:#0f2942;padding:12px 24px;margin-bottom:32px}
+nav .wrap{padding:0;display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#9fc4e8;text-decoration:none;font-size:13.5px}
+nav a:hover{color:#fff}
+h2{font-size:26px;margin:52px 0 10px;padding-bottom:11px;
+   border-bottom:2px solid var(--accent)}
+h3{font-size:19px;margin:34px 0 12px;color:var(--accent)}
+h4{font-size:16.5px;margin:0 0 12px}
+.summary{background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:18px 24px;margin:20px 0}
+.summary table{width:100%;border-collapse:collapse}
+.summary td{padding:8px 0;border-bottom:1px solid var(--line)}
+.summary td:first-child{color:var(--dim);width:48%}
+.summary td:last-child{font-weight:600;text-align:right}
+.summary tr:last-child td{border-bottom:none}
+.teach{background:var(--teach);border:1px solid #cfe2f7;
+  border-left:3px solid var(--accent);border-radius:8px;
+  padding:18px 24px;margin:20px 0}
+.teach h4{color:var(--accent)}
+.teach .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--dim);font-weight:700;margin:14px 0 5px}
+.teach .lbl:first-of-type{margin-top:0}
+.teach code{background:#e2edfa;padding:2px 6px;border-radius:4px;
+  font-size:13.5px}
+.teach pre{background:#e2edfa;padding:10px 14px;border-radius:6px;
+  overflow-x:auto;font-size:13.5px;margin:6px 0}
+.warn-box{background:#fdf6e7;border:1px solid #e8d09a;
+  border-left:3px solid var(--warn);border-radius:6px;padding:12px 16px;
+  margin:12px 0;font-size:14.5px;color:#6b4700}
+.calc{background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:8px;
+  padding:20px 24px;margin:18px 0}
+.eq{background:var(--code);border-radius:6px;padding:14px 18px;
+  margin:12px 0;overflow-x:auto;text-align:center}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--dim);margin:16px 0 6px;font-weight:700}
+table.sym{width:100%;border-collapse:collapse;font-size:14.5px}
+table.sym td{padding:5px 10px 5px 0;vertical-align:top}
+table.sym td:first-child{font-family:ui-monospace,Menlo,monospace;
+  font-weight:600;white-space:nowrap;width:115px}
+table.sym td:last-child{color:var(--dim);white-space:nowrap;
+  text-align:right;font-size:13px}
+table.work{width:100%;border-collapse:collapse;font-size:14.5px;
+  background:var(--code);border-radius:6px}
+table.work td{padding:7px 12px;border-bottom:1px solid var(--line)}
+table.work tr:last-child td{border-bottom:none}
+table.work td:nth-child(2){font-family:ui-monospace,Menlo,monospace;
+  color:var(--dim);font-size:13px}
+table.work td:last-child{text-align:right;font-weight:600}
+table.data{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0}
+table.data th{background:#0f2942;color:#fff;padding:9px 12px;
+  text-align:left;font-size:13px}
+table.data td{padding:8px 12px;border-bottom:1px solid var(--line)}
+table.data tr:nth-child(even) td{background:#f7f9fc}
+.sub{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;
+  color:var(--dim);margin:10px 0}
+.res{background:#eef6ff;border:1px solid #c5dcf5;border-radius:6px;
+  padding:12px 16px;margin:14px 0;font-size:17px;font-weight:700;
+  color:var(--accent)}
+.note{color:var(--dim);font-size:14.5px;font-style:italic;margin-top:12px;
+  padding-left:14px;border-left:2px solid var(--line)}
+.verdict{border-radius:10px;padding:22px 26px;margin:26px 0;font-size:16px}
+.verdict.pass{background:#e9f7ef;border:1px solid #a8dfc1;color:var(--good)}
+.verdict.warn{background:#fdf5e3;border:1px solid #e8d09a;color:var(--warn)}
+.verdict.fail{background:#fdecea;border:1px solid #f0b7b2;color:var(--bad)}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:18px 22px;margin:16px 0}
+.opt.sel{border:2px solid var(--good);background:#f6fdf9}
+.opt h4{color:var(--accent)}
+.opt .tag{display:inline-block;background:var(--good);color:#fff;
+  font-size:11px;padding:3px 9px;border-radius:10px;margin-left:8px;
+  vertical-align:middle}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding:7px 0 7px 30px;position:relative;color:var(--dim)}
+ul.check li:before{content:"\2610";position:absolute;left:6px;
+  color:var(--accent);font-size:17px}
+footer{margin-top:64px;padding-top:26px;border-top:1px solid var(--line);
+  color:var(--dim);font-size:13.5px}
+@media print{header,nav{background:#0f2942!important;
+  -webkit-print-color-adjust:exact}.calc,.opt,.teach{break-inside:avoid}}
+</style></head><body>
+
+<header><div class="wrap"><h1>Thermal Design Report</h1><p>Cold plate sizing, trade-off analysis, and CFD handoff &middot; 19 August 2026, 17:21</p></div></header>
+<nav><div class="wrap"><a href="#problem">Problem</a><a href="#budget">Thermal budget</a><a href="#levers">Lever analysis</a><a href="#interface">Interface</a><a href="#geometry">Geometry</a><a href="#pump">Pump</a><a href="#cfd">CFD setup</a><a href="#formulas">Formulas</a><a href="#limits">Limitations</a></div></nav>
+<div class="wrap">
+<h2 id="problem">1. Problem Definition</h2>
+<div class="summary"><table>
+<tr><td>Power to dissipate</td><td>750.0 W</td></tr>
+<tr><td>Junction temperature limit</td><td>90.0 °C</td></tr>
+<tr><td>Coolant inlet temperature</td><td>40.0 °C</td></tr>
+<tr><td>Die area</td><td>1017.0 mm²</td></tr>
+<tr><td>Available footprint</td><td>5530.0 mm²</td></tr>
+<tr><td>Junction-to-case resistance</td><td>0.012 °C/W</td></tr>
+<tr><td>Thermal interface material</td><td>Solder TIM (sTIM)</td></tr>
+<tr><td>Coolant</td><td>25% ethylene glycol @ 40 °C</td></tr>
+<tr><td>Cold plate material</td><td>Copper</td></tr>
+</table></div>
+<h3>Understanding the inputs</h3>
+<div class="teach">
+<h4>Total power to dissipate (Q)</h4>
+<div class="lbl">What it is</div>
+<p>The heat the cooling solution must remove, in watts. Usually the TDP from the datasheet, or the package power under the workload you are designing for.</p>
+<div class="lbl">Why it matters</div>
+<p>Everything scales with this. It sets the temperature rise across every thermal resistance in the chain, and it decides whether air cooling is viable at all.</p>
+<div class="lbl">How it is used</div>
+<pre>Appears directly in ΔT = Q × R, and in the heat flux q″ = Q / A_die that screens the cooling method.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>50 – 150 W</td><td>Desktop CPU, mobile GPU</td><td></td></tr>
+<tr><td>200 – 450 W</td><td>Gaming GPU — air cooling still viable</td><td></td></tr>
+<tr><td>500 – 800 W</td><td>AI accelerator — liquid cooling territory</td><td></td></tr>
+<tr><td>1000 W +</td><td>Next-generation accelerator — liquid mandatory</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> TDP is not the same as peak power. Some parts draw well above TDP in bursts. If your workload has sustained peaks, design to the peak, not the nameplate.</div>
+</div>
+<div class="teach">
+<h4>Maximum junction temperature (Tj_max)</h4>
+<div class="lbl">What it is</div>
+<p>The silicon temperature limit from the datasheet. Above this the part throttles, and well above it the part degrades.</p>
+<div class="lbl">Why it matters</div>
+<p>This is your ceiling. The entire thermal budget is the difference between this and the coolant inlet temperature. Ten degrees here is worth far less than ten degrees at the inlet, because the chip vendor sets it and you cannot negotiate it.</p>
+<div class="lbl">How it is used</div>
+<pre>ΔT_budget = Tj_max − T_in. That budget divided by power gives the maximum allowable total thermal resistance.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>85 – 95 °C</td><td>Conservative — typical AI accelerator spec</td><td></td></tr>
+<tr><td>95 – 105 °C</td><td>Standard for most silicon</td><td></td></tr>
+<tr><td>105 – 110 °C</td><td>Aggressive — consumer GPUs often allow this</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> Datasheet Tj_max is usually the HOT SPOT limit, not the average die temperature. If your simulation applies a uniform heat flux you will compute an average and pass on paper while the real peak fails. Apply a realistic power map.</div>
+</div>
+<div class="teach">
+<h4>Coolant or ambient inlet temperature (T_in)</h4>
+<div class="lbl">What it is</div>
+<p>The temperature of the fluid arriving at the cold plate, or the ambient air for an air-cooled design. Enter a NUMBER in °C — the fluid type is selected separately.</p>
+<div class="lbl">Why it matters</div>
+<p>Your starting point, and the strongest lever you actually control. Every degree here is a degree of budget. But lowering it has a cost: below the room dew point you get condensation on cold plate and tubing exteriors, and mechanical chilling destroys your PUE.</p>
+<div class="lbl">How it is used</div>
+<pre>ΔT_budget = Tj_max − T_in, and Tj = T_in + Q × R_total.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>15 – 25 °C</td><td>Chilled water. Condensation risk, poor PUE.</td><td></td></tr>
+<tr><td>32 °C (W32)</td><td>Cooling tower. Feasible in most climates.</td><td></td></tr>
+<tr><td>40 °C (W40)</td><td>Dry cooler, free cooling. Above room dew point — no condensation by design. Industry direction.</td><td></td></tr>
+<tr><td>45 °C (W45)</td><td>Full free cooling, hot climates.</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> Warmer is usually better for the facility even though it costs you thermal budget. W40 eliminates condensation risk and removes the chiller, which can move a data centre from PUE 1.5 to near 1.1.</div>
+</div>
+<div class="teach">
+<h4>Die area (A_die)</h4>
+<div class="lbl">What it is</div>
+<p>The silicon area generating the heat. From the package drawing or the chip vendor.</p>
+<div class="lbl">Why it matters</div>
+<p>Concentration, not total power, sets the difficulty. A 750 W chip on a large die is manageable; the same power on a small die can exceed 100 W/cm² — higher than the surface of the sun — and no amount of fin area fixes that without spreading first.</p>
+<div class="lbl">How it is used</div>
+<pre>q″ = Q / A_die gives heat flux, which screens the cooling method. It also sets the fin footprint through the 45° spreading rule.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>100 – 300 mm²</td><td>Desktop CPU</td><td></td></tr>
+<tr><td>300 – 600 mm²</td><td>Gaming GPU die</td><td></td></tr>
+<tr><td>600 – 900 mm²</td><td>Large monolithic or chiplet accelerator</td><td></td></tr>
+</table>
+</div>
+<div class="teach">
+<h4>Junction-to-case resistance (Rjc)</h4>
+<div class="lbl">What it is</div>
+<p>The thermal resistance from the silicon junction to the top of the package, measured by the chip vendor.</p>
+<div class="lbl">Why it matters</div>
+<p>This is a constraint, not a lever — you cannot change it as a cooling engineer. But it is often the largest single term, and reducing it (direct-die cooling, solder TIM1, thinner die) is the most powerful thing that can be done when a design will not close. That conversation is with the silicon team, not the mechanical team.</p>
+<div class="lbl">How it is used</div>
+<pre>R_available = (Tj_max − T_in)/Q − Rjc. It is subtracted from your budget before you get to design anything.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>0.005 – 0.015 °C/W</td><td>Large die, solder TIM1, direct-die</td><td></td></tr>
+<tr><td>0.015 – 0.030 °C/W</td><td>Typical high-power package</td><td></td></tr>
+<tr><td>0.030 – 0.060 °C/W</td><td>Small die or polymer TIM1 under an IHS</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> Check whether the datasheet quotes true Rjc or Ψ-JT. Ψ-JT is a characterisation parameter measured on a standard board where heat leaves by many paths — it is numerically much smaller and NOT interchangeable. Using Ψ-JT here makes your prediction optimistically wrong.</div>
+</div>
+<h2 id="budget">2. Thermal Budget</h2>
+<div class="teach">
+<h4>Thermal budget</h4>
+<div class="lbl">What it is</div>
+<p>The total temperature rise available between the coolant inlet and the junction limit.</p>
+<div class="lbl">Why it matters</div>
+<p>This is the single most useful number in electronics cooling. It tells you immediately whether a problem is solvable, and dividing by power converts it into a resistance target you can actually engineer against.</p>
+<div class="lbl">How it is used</div>
+<pre>ΔT_budget = Tj_max − T_in;  R_max = ΔT_budget / Q</pre>
+</div>
+<div class="teach">
+<h4>Heat flux</h4>
+<div class="lbl">What it is</div>
+<p>Power per unit die area — how concentrated the heat is.</p>
+<div class="lbl">Why it matters</div>
+<p>A 750 W chip spread over a large area is manageable. The same power on a small die exceeds 100 W/cm², which is higher than the surface of the sun. Total power tells you the size of the problem; heat flux tells you the difficulty.</p>
+<div class="lbl">How it is used</div>
+<pre>q″ = Q / A_die</pre>
+</div>
+<div class="calc">
+<h4>Thermal budget</h4>
+<div class="eq">$$\Delta T_{budget} = T_{j,max} - T_{in}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>ΔT_budget</td><td>Available temperature rise</td><td>°C</td></tr>
+<tr><td>Tj_max</td><td>Maximum allowable junction temperature</td><td>°C</td></tr>
+<tr><td>T_in</td><td>Coolant or ambient inlet temperature</td><td>°C</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 90.0 − 40.0</div>
+<div class="res">ΔT_budget = 50 °C</div>
+<div class="note">Total temperature rise you may spend across the entire resistance chain. Everything downstream must fit inside this.</div>
+</div>
+<div class="calc">
+<h4>Maximum allowable total resistance</h4>
+<div class="eq">$$R_{max} = \frac{\Delta T_{budget}}{Q}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>R_max</td><td>Maximum allowable total thermal resistance</td><td>°C/W</td></tr>
+<tr><td>ΔT_budget</td><td>Available temperature rise</td><td>°C</td></tr>
+<tr><td>Q</td><td>Power to dissipate</td><td>W</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 50.0 / 750.0</div>
+<div class="res">R_max = 0.06667 °C/W</div>
+<div class="note">The hard ceiling on Rjc + Rcs + Rsa combined.</div>
+</div>
+<div class="calc">
+<h4>Heat flux at die</h4>
+<div class="eq">$$q'' = \frac{Q}{A_{die}}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>q″</td><td>Heat flux at the die</td><td>W/cm²</td></tr>
+<tr><td>Q</td><td>Power to dissipate</td><td>W</td></tr>
+<tr><td>A_die</td><td>Die area</td><td>cm²</td></tr>
+</table>
+<div class="lbl">Working</div><table class="work">
+<tr><td>Convert die area</td><td>1017.0 mm² ÷ 100</td><td>10.17 cm²</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 750.0 W / 10.17 cm²</div>
+<div class="res">q″ = 73.75 W/cm²</div>
+<div class="note">Concentration, not magnitude, sets the difficulty. This drives the cooling-method screen.</div>
+</div>
+<div class="summary"><table>
+<tr><td>R_available (after Rjc)</td><td>0.05467 °C/W</td></tr>
+</table></div>
+<p class="note">This is the budget that R_cs (the interface), R_base (the plate), and R_sa (the fins) must all fit inside. Rjc is fixed by the package and has already been deducted.</p>
+<h2 id="levers">3. Lever Analysis</h2>
+<p>Only four variables exist in R_available = (Tj_max − T_in)/Q − Rjc. This quantifies what each intervention is worth and who owns it — useful even when the design closes comfortably.</p>
+<table class="data">
+<tr><th>Lever</th><th>Change</th><th>R_available</th><th>Gain</th><th>Owner</th></tr>
+<tr><td>Lower coolant inlet</td><td>40 → 25 °C  (−15 °C)</td><td>0.07467</td><td>+0.02000</td><td>Facility</td></tr>
+<tr><td>Lower coolant inlet</td><td>40 → 15 °C  (−25 °C)</td><td>0.08800</td><td>+0.03333</td><td>Facility</td></tr>
+<tr><td>Raise junction limit</td><td>90 → 100 °C</td><td>0.06800</td><td>+0.01333</td><td>Silicon vendor</td></tr>
+<tr><td>Reduce Rjc</td><td>0.0120 → 0.0060 °C/W  (halved)</td><td>0.06067</td><td>+0.00600</td><td>Silicon / package team</td></tr>
+<tr><td>Reduce Rjc</td><td>0.0120 → 0.0084 °C/W  (−30%)</td><td>0.05827</td><td>+0.00360</td><td>Silicon / package team</td></tr>
+<tr><td>Reduce power density</td><td>Same power, larger area (chiplet, larger die, multi-package)</td><td>0.05467</td><td>—</td><td>Architecture</td></tr>
+</table>
+<div class="verdict pass"><strong>Strongest lever: Lower coolant inlet</strong> (40 → 15 °C  (−25 °C)) — worth 0.03333 °C/W.<br><br>Mechanical chiller required, which destroys PUE. Below room dew point you also get condensation on cold plate and tubing exteriors — the opposite direction to where data centres are going.</div>
+<h2 id="interface">4. Interface Resistance</h2>
+<div class="teach">
+<h4>Thermal interface material</h4>
+<div class="lbl">What it is</div>
+<p>The layer between the package and the cold plate. It exists to displace air trapped in the microscopic roughness of two nominally flat surfaces.</p>
+<div class="lbl">Why it matters</div>
+<p>Air conducts at 0.026 W/m·K. Even a few microns of trapped air is a severe resistance. The choice between paste and solder can be worth more than ten degrees at high power.</p>
+<div class="lbl">How it is used</div>
+<pre>R_cs = R_contact,die + BLT/(k_TIM × A) + R_contact,sink. Note there are TWO contact resistances — one at each interface — plus the bulk conduction through the material itself.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>Paste, k ≈ 8</td><td>Standard, serviceable, degrades by pump-out</td><td></td></tr>
+<tr><td>Liquid metal, k ≈ 73</td><td>Excellent but electrically conductive — shorting risk if it migrates</td><td></td></tr>
+<tr><td>Solder, k ≈ 55</td><td>Metallurgical bond, stable over life, but requires reflow and is not field-replaceable</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> For thin high-conductivity TIMs the CONTACT terms dominate, not the bulk. At that point surface flatness and mounting pressure matter more than the conductivity number on the datasheet.</div>
+</div>
+<div class="teach">
+<h4>Bond line thickness (BLT)</h4>
+<div class="lbl">What it is</div>
+<p>The compressed thickness of the TIM after assembly — not the amount you applied.</p>
+<div class="lbl">Why it matters</div>
+<p>It appears directly in the numerator of the bulk resistance, so halving it halves that term. It is also the largest single source of unit-to-unit temperature variation in production, because it depends on mounting pressure and surface flatness.</p>
+<div class="lbl">How it is used</div>
+<pre>R_bulk = BLT / (k_TIM × A_contact)</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>0.02 – 0.05 mm</td><td>Liquid metal, thin paste, high pressure</td><td></td></tr>
+<tr><td>0.05 – 0.10 mm</td><td>Typical paste or solder</td><td></td></tr>
+<tr><td>0.20 – 0.30 mm</td><td>Thermal pad — thick, compliant, poor</td><td></td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Contact resistance (die)</h4>
+<div class="eq">$$R_{contact} = \frac{R''_{contact}}{A_{contact}}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>R_contact</td><td>Lumped contact resistance</td><td>°C/W</td></tr>
+<tr><td>R″_contact</td><td>Area-specific contact resistance</td><td>cm²·K/W</td></tr>
+<tr><td>A_contact</td><td>Contact area</td><td>cm²</td></tr>
+</table>
+<div class="lbl">Working</div><table class="work">
+<tr><td>Convert area</td><td>1017.0 mm² ÷ 100</td><td>10.17 cm²</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 0.01 cm²·K/W / 10.17 cm²</div>
+<div class="res">R_c,die = 0.0009833 °C/W</div>
+<div class="note">Estimated from TIM type. Depends on surface finish, flatness, and mounting pressure — override if measured.</div>
+</div>
+<div class="calc">
+<h4>TIM bulk conduction resistance</h4>
+<div class="eq">$$R_{bulk} = \frac{BLT}{k_{TIM} \cdot A}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>R_bulk</td><td>TIM bulk conduction resistance</td><td>°C/W</td></tr>
+<tr><td>BLT</td><td>Bond line thickness (compressed)</td><td>m</td></tr>
+<tr><td>k_TIM</td><td>TIM thermal conductivity</td><td>W/m·K</td></tr>
+<tr><td>A</td><td>Contact area</td><td>m²</td></tr>
+</table>
+<div class="lbl">Working</div><table class="work">
+<tr><td>Convert BLT</td><td>0.04 mm ÷ 1000</td><td>0.000040 m</td></tr>
+<tr><td>Convert area</td><td>1017.0 mm² ÷ 10⁶</td><td>0.001017 m²</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 0.00004 m / (55.0 × 0.001017 m²)</div>
+<div class="res">R_bulk = 0.0007151 °C/W</div>
+<div class="note">BLT is the compressed bond line thickness after assembly, not the amount applied.</div>
+</div>
+<div class="calc">
+<h4>Contact resistance (sink)</h4>
+<div class="eq">$$R_{contact} = \frac{R''_{contact}}{A_{contact}}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>R_contact</td><td>Lumped contact resistance</td><td>°C/W</td></tr>
+<tr><td>R″_contact</td><td>Area-specific contact resistance</td><td>cm²·K/W</td></tr>
+<tr><td>A_contact</td><td>Contact area</td><td>cm²</td></tr>
+</table>
+<div class="lbl">Working</div><table class="work">
+<tr><td>Convert area</td><td>1017.0 mm² ÷ 100</td><td>10.17 cm²</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 0.01 cm²·K/W / 10.17 cm²</div>
+<div class="res">R_c,sink = 0.0009833 °C/W</div>
+<div class="note">Estimated from TIM type. Depends on surface finish, flatness, and mounting pressure — override if measured.</div>
+</div>
+<div class="calc">
+<h4>Case-to-sink resistance (total)</h4>
+<div class="eq">$$R_{cs} = R_{c,die} + R_{bulk} + R_{c,sink}$$</div>
+<div class="lbl">Where</div><table class="sym">
+<tr><td>R_cs</td><td>Total case-to-sink resistance</td><td>°C/W</td></tr>
+<tr><td>R_c,die</td><td>Contact resistance at the die interface</td><td>°C/W</td></tr>
+<tr><td>R_bulk</td><td>Conduction through the TIM layer</td><td>°C/W</td></tr>
+<tr><td>R_c,sink</td><td>Contact resistance at the sink interface</td><td>°C/W</td></tr>
+</table>
+<div class="lbl">Substituting</div><div class="sub">= 0.00098 + 0.00072 + 0.00098</div>
+<div class="res">R_cs = 0.002682 °C/W</div>
+<div class="note">Contact terms often exceed the bulk term for thin, high-conductivity TIMs.</div>
+</div>
+<h2 id="geometry">5. Geometry Design</h2>
+<p>This is the inverse problem: rather than checking a guessed geometry, the tool searches the manufacturable design space for geometries meeting the resistance target.</p>
+<div class="teach">
+<h4>Base plate thickness (δ)</h4>
+<div class="lbl">What it is</div>
+<p>The solid copper or aluminium layer between the TIM and the fin array. All the heat passes through it before reaching the fluid.</p>
+<div class="lbl">Why it matters</div>
+<p>Two competing effects, which is why a real optimum exists. A THINNER base means lower conduction resistance but a smaller fin footprint, because heat spreads outward at roughly 45° as it travels down. A THICKER base spreads heat over more area — giving you more usable fin surface — but adds its own resistance.</p>
+<div class="lbl">How it is used</div>
+<pre>L_fin = √A_die + 2δ  (45° spreading)
+A_spread = L_fin²
+R_base = δ / (k_plate × A_spread)</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>1.0 – 1.5 mm</td><td>Thin, performance-focused. Structurally minimal.</td><td></td></tr>
+<tr><td>1.5 – 2.5 mm</td><td>Standard. Good balance for most designs.</td><td></td></tr>
+<tr><td>&gt; 3.0 mm</td><td>Structural need only — it costs performance.</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> The 45° spreading rule is a widely used engineering heuristic, not an exact result. Real spreading depends on the base conductivity, the fin heat transfer coefficient, and the source-to-sink area ratio. Treat the fin footprint as an estimate to be confirmed in simulation.</div>
+</div>
+<div class="teach">
+<h4>Channel width (w)</h4>
+<div class="lbl">What it is</div>
+<p>The gap between adjacent fins that the coolant flows through.</p>
+<div class="lbl">Why it matters</div>
+<p>The strongest single lever on heat transfer, and the strongest on pressure drop — in opposite directions. Narrower channels give a smaller hydraulic diameter, which raises the convection coefficient since h = Nu·k/D_H. But pressure drop rises roughly with velocity squared, and velocity rises as you narrow the channel at fixed flow.</p>
+<div class="lbl">How it is used</div>
+<pre>D_H = 2wh/(w+h);  u = V̇/(N·w·h);  N = plate_width/(w+t)</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>0.15 – 0.25 mm</td><td>Enterprise / AI accelerator micro-channel</td><td></td></tr>
+<tr><td>0.25 – 0.50 mm</td><td>Consumer GPU cold plate</td><td></td></tr>
+<tr><td>0.50 – 1.00 mm</td><td>Conservative, easier to manufacture</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> Never go below 0.15 mm. Coolant carries micro-debris and particulate even with biocides and corrosion inhibitors, and smaller channels will eventually choke. This is a hard manufacturing and reliability floor, not a performance one.</div>
+</div>
+<div class="teach">
+<h4>Channel height (H)</h4>
+<div class="lbl">What it is</div>
+<p>The fin height — how deep the channels are cut into the base.</p>
+<div class="lbl">Why it matters</div>
+<p>Taller fins add surface area, which lowers thermal resistance. But fin efficiency falls as the fin gets taller, because the tip approaches fluid temperature and stops removing heat. Beyond a point you are adding metal that does no work.</p>
+<div class="lbl">How it is used</div>
+<pre>A_fins = N × 2 × H × L_fin
+m = √(2h/(k_fin·t));  η_fin = tanh(mH)/(mH)</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>1.5 – 3.0 mm</td><td>Consumer GPU</td><td></td></tr>
+<tr><td>3.0 – 5.0 mm</td><td>Enterprise / AI accelerator</td><td></td></tr>
+<tr><td>&gt; 6.0 mm</td><td>Only viable with high-conductivity material</td><td></td></tr>
+</table>
+</div>
+<div class="teach">
+<h4>Fin thickness (t)</h4>
+<div class="lbl">What it is</div>
+<p>The solid metal wall between adjacent channels.</p>
+<div class="lbl">Why it matters</div>
+<p>Thinner fins let you fit more channels in the same footprint, which adds area. But thin fins conduct less heat to their tips, dropping fin efficiency, and they deform under loop pressure. There is a structural floor as well as a thermal one.</p>
+<div class="lbl">How it is used</div>
+<pre>N = plate_width/(w + t);  m = √(2h/(k_fin·t))</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>0.15 – 0.30 mm</td><td>Enterprise, skived or diffusion-bonded</td><td></td></tr>
+<tr><td>0.20 – 0.40 mm</td><td>Consumer GPU</td><td></td></tr>
+<tr><td>&gt; 0.50 mm</td><td>Conservative, easy to machine, wastes footprint</td><td></td></tr>
+</table>
+</div>
+<div class="teach">
+<h4>Aspect ratio (H/w)</h4>
+<div class="lbl">What it is</div>
+<p>Channel height divided by channel width.</p>
+<div class="lbl">Why it matters</div>
+<p>Higher aspect ratio packs more surface area into the same footprint. But tall thin fins deform under pressure, lose efficiency at the tip, and are harder to manufacture.</p>
+<div class="lbl">How it is used</div>
+<pre>Determines the Nusselt number for laminar flow via the Shah &amp; London table.</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>1 – 8</td><td>Tabulated range — Nusselt values are exact</td><td></td></tr>
+<tr><td>8 – 20</td><td>Industry practice, but Nu is INTERPOLATED here</td><td></td></tr>
+<tr><td>&gt; 20</td><td>Structural deformation and efficiency collapse</td><td></td></tr>
+</table>
+<div class="warn-box"><strong>Watch out.</strong> The Shah &amp; London table used for laminar Nusselt numbers only extends to aspect ratio 8. Above that the tool interpolates toward the parallel-plate limit and flags the result as approximate. This is a real limitation, not a code bug — it is precisely the range where industry operates, so treat Nu with caution and confirm in CFD.</div>
+</div>
+<div class="teach">
+<h4>Coolant flow rate (V̇)</h4>
+<div class="lbl">What it is</div>
+<p>Volumetric flow through the cold plate.</p>
+<div class="lbl">Why it matters</div>
+<p>The main operating lever, and it helps twice. Higher flow raises velocity, which raises the Reynolds number and the convection coefficient. It also reduces the coolant temperature rise along the plate, which is a separate resistance term. The cost is pressure drop and pump power.</p>
+<div class="lbl">How it is used</div>
+<pre>u = V̇/(N·w·h);  ṁ = V̇·ρ;  R_caloric = 1/(2·ṁ·cp)</pre>
+<div class="lbl">Typical values</div>
+<table class="sym">
+<tr><td>0.5 – 1.0 L/min</td><td>Low flow, quiet, small pump</td><td></td></tr>
+<tr><td>1.0 – 3.0 L/min</td><td>Typical single-accelerator cold plate</td><td></td></tr>
+<tr><td>3.0 – 6.0 L/min</td><td>High flow — check pressure drop carefully</td><td></td></tr>
+</table>
+</div>
+<h3>Concepts applied in the search</h3>
+<div class="teach">
+<h4>Reynolds number</h4>
+<div class="lbl">What it is</div>
+<p>The ratio of inertial to viscous forces, which determines whether the flow is laminar or turbulent.</p>
+<div class="lbl">Why it matters</div>
+<p>It decides which Nusselt correlation applies, and therefore the convection coefficient. Most micro-channel cold plates run LAMINAR — often in the hundreds — which means no turbulence model is needed in CFD at all.</p>
+<div class="lbl">How it is used</div>
+<pre>Re = ρuD_H/μ.  Below 2300 laminar; above 4000 turbulent; between them is a transition region where neither model is reliable and which the tool refuses.</pre>
+</div>
+<div class="teach">
+<h4>Thermal entry length</h4>
+<div class="lbl">What it is</div>
+<p>Whether the thermal boundary layer has fully developed by the time the fluid exits the channel.</p>
+<div class="lbl">Why it matters</div>
+<p>Short cold plates often operate in the thermally developing region, where the Nusselt number is HIGHER than the fully developed value. Using the fully developed value there is conservative — it underestimates heat transfer — but it is not accurate.</p>
+<div class="lbl">How it is used</div>
+<pre>x* = (L/D_H)/(Re·Pr).  If x* &lt; 0.05 the flow is still developing and the Shah entry-length correlation applies.</pre>
+</div>
+<div class="teach">
+<h4>Fin efficiency</h4>
+<div class="lbl">What it is</div>
+<p>The fraction of the fin&#x27;s surface area that is doing useful work, compared with a hypothetical fin held entirely at base temperature.</p>
+<div class="lbl">Why it matters</div>
+<p>A tall thin fin has a tip close to fluid temperature, which removes almost no heat. Ignoring efficiency overpredicts performance badly. Real cold plate fins typically run 60–70%.</p>
+<div class="lbl">How it is used</div>
+<pre>m = √(2h/(k_fin·t));  η_fin = tanh(mH)/(mH);  A_eff = η_fin × A_fins</pre>
+</div>
+<div class="teach">
+<h4>Caloric resistance</h4>
+<div class="lbl">What it is</div>
+<p>The contribution from the coolant heating up as it travels along the plate.</p>
+<div class="lbl">Why it matters</div>
+<p>The outlet end of the plate is cooling against warmer fluid than the inlet end. This is a genuine resistance term, separate from convection, and it is why raising flow rate helps even when the convection coefficient is already good.</p>
+<div class="lbl">How it is used</div>
+<pre>R_caloric = 1/(2·ṁ·cp). The factor of 2 approximates using the mean coolant temperature rather than the inlet.</pre>
+</div>
+<h3>Search outcome</h3>
+<p>Evaluated <strong>1575</strong> combinations; <strong>894</strong> met every constraint.</p>
+<table class="data">
+<tr><th>Rejection reason</th><th>Count</th><th>Share</th></tr>
+<tr><td>Aspect ratio too high (structural / efficiency)</td><td>250</td><td>16%</td></tr>
+<tr><td>Fin efficiency below limit</td><td>223</td><td>14%</td></tr>
+<tr><td>Thermal margin below requirement</td><td>115</td><td>7%</td></tr>
+<tr><td>R_sa above target (thermal target not met)</td><td>93</td><td>6%</td></tr>
+</table>
+<h3>Selected geometry</h3>
+<div class="opt sel">
+<h4>Design specification<span class="tag">SELECTED</span></h4>
+<table class="data">
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Channel width (w)</td><td>0.2 mm</td></tr>
+<tr><td>Channel height (H)</td><td>3.0 mm</td></tr>
+<tr><td>Fin thickness (t)</td><td>0.15 mm</td></tr>
+<tr><td>Base thickness (δ)</td><td>1.0 mm</td></tr>
+<tr><td>Fin pitch (w+t)</td><td>0.35 mm</td></tr>
+<tr><td>Channel count (N)</td><td>212</td></tr>
+<tr><td>Fin array width</td><td>74.4 mm (74.2 mm occupied)</td></tr>
+<tr><td>Fin array length (flow)</td><td>33.9 mm</td></tr>
+<tr><td>Aspect ratio (H/w)</td><td>15.0 : 1</td></tr>
+<tr><td>Flow rate</td><td>2.0 L/min</td></tr>
+</table>
+</div>
+<h3>Computed performance</h3>
+<table class="data">
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Hydraulic diameter</td><td>0.3750 mm</td></tr>
+<tr><td>Channel velocity</td><td>0.2621 m/s</td></tr>
+<tr><td>Reynolds number</td><td>92 (laminar)</td></tr>
+<tr><td>Thermal entry parameter x*</td><td>0.11748 — fully developed</td></tr>
+<tr><td>Nusselt number</td><td>5.39 (interpolated, AR &gt; 8)</td></tr>
+<tr><td>Convection coefficient</td><td>7187 W/m²·K</td></tr>
+<tr><td>Fin efficiency</td><td>0.604</td></tr>
+<tr><td>Effective area</td><td>0.02605 m²</td></tr>
+<tr><td>R_base</td><td>0.00103 °C/W</td></tr>
+<tr><td>R_conv</td><td>0.00534 °C/W</td></tr>
+<tr><td>R_caloric</td><td>0.00383 °C/W</td></tr>
+<tr><td>R_sa (total)</td><td>0.00917 °C/W</td></tr>
+<tr><td>Friction factor</td><td>0.69552</td></tr>
+<tr><td>Pressure drop</td><td>2223 Pa (2.22 kPa)</td></tr>
+</table>
+<div class="verdict pass"><strong>PASSES</strong><br>Predicted junction temperature <strong>58.7 °C</strong> against a limit of 90.0 °C — margin <strong>31.3 °C</strong>.<br><br>Tj = T_in + Q(Rjc + R_cs + R_base + R_sa) = 40.0 + 750.0(0.01200 + 0.00268 + 0.00103 + 0.00917)</div>
+<div class="warn-box"><strong>Correlation limit.</strong> Aspect ratio 15.0 exceeds the Shah &amp; London tabulated range (max 8). The Nusselt number was interpolated toward the parallel-plate limit and should be treated as approximate. This is a genuine correlation limitation, not a code error — confirm in CFD.</div>
+<h2 id="pump">6. Pump Selection</h2>
+<p>A pump is specified by its operating point — the pressure it must deliver at the required flow.</p>
+<table class="data">
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Flow rate</td><td>2.0 L/min (0.0000333 m³/s)</td></tr>
+<tr><td>Pressure rise required</td><td>2223 Pa (2.22 kPa)</td></tr>
+<tr><td>Hydraulic power (ΔP × V̇)</td><td>0.0741 W</td></tr>
+<tr><td>Pump power at 60% efficiency</td><td>0.1235 W</td></tr>
+</table>
+<div class="eq">$$P_{hydraulic} = \Delta P \cdot \dot{V} \qquad P_{pump} = \frac{P_{hydraulic}}{\eta_{pump}}$$</div>
+<p class="note">Efficiency divides, it does not multiply. A pump has bearing friction, internal leakage, and hydraulic losses, so electrical power drawn always exceeds the useful power delivered to the fluid.</p>
+<div class="warn-box"><strong>Size with margin.</strong> Pressure drop here covers straight-channel friction only. Entrance and exit losses, bends, and manifold distribution can add 20–50% in a real plate. Confirm against the manufacturer pump curve.</div>
+<h2 id="cfd">7. CFD Setup</h2>
+<h3>Geometry to build</h3>
+<table class="data">
+<tr><th>Item</th><th>Specification</th></tr>
+<tr><td>Base plate</td><td>74.4 (W) × 33.9 (L) × 1.0 mm</td></tr>
+<tr><td>Material</td><td>Copper</td></tr>
+<tr><td>Channels</td><td>212 × (0.2 mm wide × 3.0 mm deep)</td></tr>
+<tr><td>Fin thickness</td><td>0.15 mm</td></tr>
+<tr><td>Fin pitch</td><td>0.35 mm</td></tr>
+<tr><td>Array width occupied</td><td>74.2 mm of 74.4 mm</td></tr>
+<tr><td>Channel length (flow)</td><td>33.9 mm</td></tr>
+</table>
+<p class="note">Channel length (33.9 mm) follows the 45° spreading rule from the die. Array width (74.4 mm) comes from the available footprint and determines the channel count: 212 channels at 0.35 mm pitch occupy 74.2 mm.</p>
+<h3>Physics</h3>
+<div class="verdict pass"><strong>Laminar — do NOT enable a turbulence model.</strong><br>Re = 92, well below 2300. Applying a turbulence model here adds spurious eddy viscosity and will overpredict heat transfer.</div>
+<h3>Mesh</h3><p>No y+ constraint applies. Still resolve the near-wall region — aim for at least 8–10 cells across the channel half-width to capture the thermal gradient.</p>
+<h3>Boundary conditions</h3>
+<table class="data">
+<tr><th>Boundary</th><th>Setting</th></tr>
+<tr><td>Inlet</td><td>velocity 0.2621 m/s at 40.0 °C</td></tr>
+<tr><td>Inlet (alternative)</td><td>mass flow 0.03433 kg/s</td></tr>
+<tr><td>Outlet</td><td>pressure outlet, 0 Pa gauge</td></tr>
+<tr><td>Die surface</td><td>heat flux 737463 W/m²</td></tr>
+<tr><td>External walls</td><td>adiabatic</td></tr>
+<tr><td>Solid–fluid interface</td><td>coupled (conjugate heat transfer)</td></tr>
+<tr><td>Solver</td><td>pressure-based, steady, energy ON</td></tr>
+<tr><td>Convergence</td><td>1e-6 energy, 1e-4 continuity and momentum</td></tr>
+</table>
+<div class="warn-box"><strong>Use a real power map.</strong> A uniform heat flux computes an average and will pass on paper while the real hot spot fails.</div>
+<h3>Compare your CFD against these</h3>
+<table class="data">
+<tr><th>Quantity</th><th>Predicted</th></tr>
+<tr><td>Junction temperature</td><td>58.7 °C</td></tr>
+<tr><td>Pressure drop</td><td>2223 Pa</td></tr>
+<tr><td>Convection coefficient</td><td>7187 W/m²·K</td></tr>
+<tr><td>Coolant temperature rise</td><td>5.7 °C</td></tr>
+<tr><td>Fin efficiency</td><td>0.604</td></tr>
+</table>
+<p class="note">If CFD disagrees by more than about 20%, one of them is wrong. Check contact resistance and boundary conditions first — they are the most commonly idealised in a model and the most commonly wrong in reality.</p>
+<h3>Post-processing checklist</h3><ul class="check">
+<li>Energy balance closes: heat in equals heat carried out</li>
+<li>Per-channel flow uniformity — maldistribution starves far channels and creates hot spots the average hides</li>
+<li>Actual y+ on heated walls, if turbulent</li>
+<li>Peak temperature location, not just the average</li>
+<li>Grid independence: refine and confirm results stop changing</li>
+</ul>
+<h2 id="formulas">8. Formulas Used</h2>
+<p>Every relation applied in this analysis.</p>
+<div class="calc">
+<h4>Thermal budget</h4>
+<div class="eq">$$\Delta T_{budget} = T_{j,max} - T_{in}$$</div>
+<table class="sym">
+<tr><td>ΔT_budget</td><td>Available temperature rise</td><td>°C</td></tr>
+<tr><td>Tj_max</td><td>Maximum allowable junction temperature</td><td>°C</td></tr>
+<tr><td>T_in</td><td>Coolant or ambient inlet temperature</td><td>°C</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Maximum allowable total resistance</h4>
+<div class="eq">$$R_{max} = \frac{\Delta T_{budget}}{Q}$$</div>
+<table class="sym">
+<tr><td>R_max</td><td>Maximum allowable total thermal resistance</td><td>°C/W</td></tr>
+<tr><td>ΔT_budget</td><td>Available temperature rise</td><td>°C</td></tr>
+<tr><td>Q</td><td>Power to dissipate</td><td>W</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Heat flux at die</h4>
+<div class="eq">$$q'' = \frac{Q}{A_{die}}$$</div>
+<table class="sym">
+<tr><td>q″</td><td>Heat flux at the die</td><td>W/cm²</td></tr>
+<tr><td>Q</td><td>Power to dissipate</td><td>W</td></tr>
+<tr><td>A_die</td><td>Die area</td><td>cm²</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Contact resistance (die)</h4>
+<div class="eq">$$R_{contact} = \frac{R''_{contact}}{A_{contact}}$$</div>
+<table class="sym">
+<tr><td>R_contact</td><td>Lumped contact resistance</td><td>°C/W</td></tr>
+<tr><td>R″_contact</td><td>Area-specific contact resistance</td><td>cm²·K/W</td></tr>
+<tr><td>A_contact</td><td>Contact area</td><td>cm²</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>TIM bulk conduction resistance</h4>
+<div class="eq">$$R_{bulk} = \frac{BLT}{k_{TIM} \cdot A}$$</div>
+<table class="sym">
+<tr><td>R_bulk</td><td>TIM bulk conduction resistance</td><td>°C/W</td></tr>
+<tr><td>BLT</td><td>Bond line thickness (compressed)</td><td>m</td></tr>
+<tr><td>k_TIM</td><td>TIM thermal conductivity</td><td>W/m·K</td></tr>
+<tr><td>A</td><td>Contact area</td><td>m²</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Contact resistance (sink)</h4>
+<div class="eq">$$R_{contact} = \frac{R''_{contact}}{A_{contact}}$$</div>
+<table class="sym">
+<tr><td>R_contact</td><td>Lumped contact resistance</td><td>°C/W</td></tr>
+<tr><td>R″_contact</td><td>Area-specific contact resistance</td><td>cm²·K/W</td></tr>
+<tr><td>A_contact</td><td>Contact area</td><td>cm²</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Case-to-sink resistance (total)</h4>
+<div class="eq">$$R_{cs} = R_{c,die} + R_{bulk} + R_{c,sink}$$</div>
+<table class="sym">
+<tr><td>R_cs</td><td>Total case-to-sink resistance</td><td>°C/W</td></tr>
+<tr><td>R_c,die</td><td>Contact resistance at the die interface</td><td>°C/W</td></tr>
+<tr><td>R_bulk</td><td>Conduction through the TIM layer</td><td>°C/W</td></tr>
+<tr><td>R_c,sink</td><td>Contact resistance at the sink interface</td><td>°C/W</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Hydraulic diameter</h4>
+<div class="eq">$$D_H = \frac{4A_c}{P} = \frac{2wh}{w+h}$$</div>
+<table class="sym">
+<tr><td>D_H</td><td>Hydraulic diameter</td><td>m</td></tr>
+<tr><td>A_c</td><td>Channel cross-sectional area</td><td>m²</td></tr>
+<tr><td>P</td><td>Wetted perimeter</td><td>m</td></tr>
+<tr><td>w</td><td>Channel width</td><td>m</td></tr>
+<tr><td>h</td><td>Channel height</td><td>m</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Channel velocity</h4>
+<div class="eq">$$u = \frac{\dot{V}}{N \cdot w \cdot h}$$</div>
+<table class="sym">
+<tr><td>u</td><td>Mean velocity in one channel</td><td>m/s</td></tr>
+<tr><td>V̇</td><td>Total volumetric flow rate</td><td>m³/s</td></tr>
+<tr><td>N</td><td>Number of parallel channels</td><td></td></tr>
+<tr><td>w, h</td><td>Channel width and height</td><td>m</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Reynolds number</h4>
+<div class="eq">$$Re = \frac{\rho \, u \, D_H}{\mu}$$</div>
+<table class="sym">
+<tr><td>Re</td><td>Reynolds number — ratio of inertial to viscous forces</td><td></td></tr>
+<tr><td>ρ</td><td>Fluid density</td><td>kg/m³</td></tr>
+<tr><td>u</td><td>Mean velocity</td><td>m/s</td></tr>
+<tr><td>D_H</td><td>Hydraulic diameter</td><td>m</td></tr>
+<tr><td>μ</td><td>Dynamic viscosity</td><td>Pa·s</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Convection coefficient</h4>
+<div class="eq">$$h = \frac{Nu \cdot k_{fluid}}{D_H}$$</div>
+<table class="sym">
+<tr><td>h</td><td>Convection heat transfer coefficient</td><td>W/m²·K</td></tr>
+<tr><td>Nu</td><td>Nusselt number</td><td></td></tr>
+<tr><td>k_fluid</td><td>Fluid thermal conductivity</td><td>W/m·K</td></tr>
+<tr><td>D_H</td><td>Hydraulic diameter</td><td>m</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Fin efficiency</h4>
+<div class="eq">$$m = \sqrt{\frac{2h}{k_{fin} t}}, \qquad \eta_{fin} = \frac{\tanh(mH)}{mH}$$</div>
+<table class="sym">
+<tr><td>η_fin</td><td>Fin efficiency</td><td></td></tr>
+<tr><td>m</td><td>Fin parameter</td><td>1/m</td></tr>
+<tr><td>h</td><td>Convection coefficient</td><td>W/m²·K</td></tr>
+<tr><td>k_fin</td><td>Fin material thermal conductivity</td><td>W/m·K</td></tr>
+<tr><td>t</td><td>Fin thickness</td><td>m</td></tr>
+<tr><td>H</td><td>Fin height</td><td>m</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Effective heat transfer area</h4>
+<div class="eq">$$A_{eff} = \eta_{fin} \cdot (N \cdot 2 \cdot H \cdot L)$$</div>
+<table class="sym">
+<tr><td>A_eff</td><td>Effective heat transfer area</td><td>m²</td></tr>
+<tr><td>η_fin</td><td>Fin efficiency</td><td></td></tr>
+<tr><td>N</td><td>Number of channels</td><td></td></tr>
+<tr><td>H</td><td>Fin height</td><td>m</td></tr>
+<tr><td>L</td><td>Flow length</td><td>m</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Convective resistance</h4>
+<div class="eq">$$R_{conv} = \frac{1}{h \cdot A_{eff}}$$</div>
+<table class="sym">
+<tr><td>R_conv</td><td>Convective resistance</td><td>°C/W</td></tr>
+<tr><td>h</td><td>Convection coefficient</td><td>W/m²·K</td></tr>
+<tr><td>A_eff</td><td>Effective heat transfer area</td><td>m²</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Caloric resistance</h4>
+<div class="eq">$$R_{cal} = \frac{1}{2 \, \dot{m} \, c_p}$$</div>
+<table class="sym">
+<tr><td>R_cal</td><td>Caloric resistance (coolant heating)</td><td>°C/W</td></tr>
+<tr><td>ṁ</td><td>Mass flow rate</td><td>kg/s</td></tr>
+<tr><td>c_p</td><td>Specific heat capacity</td><td>J/kg·K</td></tr>
+</table>
+</div>
+<div class="calc">
+<h4>Friction factor</h4>
+<div class="eq"><code>f = 64 / Re</code></div>
+</div>
+<div class="calc">
+<h4>Pressure drop</h4>
+<div class="eq">$$\Delta P = f \cdot \frac{L}{D_H} \cdot \frac{\rho u^2}{2}$$</div>
+<table class="sym">
+<tr><td>ΔP</td><td>Pressure drop across the channel</td><td>Pa</td></tr>
+<tr><td>f</td><td>Darcy friction factor</td><td></td></tr>
+<tr><td>L</td><td>Channel length</td><td>m</td></tr>
+<tr><td>D_H</td><td>Hydraulic diameter</td><td>m</td></tr>
+<tr><td>ρ</td><td>Fluid density</td><td>kg/m³</td></tr>
+<tr><td>u</td><td>Mean velocity</td><td>m/s</td></tr>
+</table>
+</div>
+<h2 id="limits">9. Limitations</h2>
+<p>Stated plainly, because a reviewer who finds an undisclosed limitation trusts nothing else in the document.</p>
+<ul>
+<li>This is first-pass sizing using correlations, not optimisation and not a substitute for CFD.</li>
+<li>Pressure drop covers straight-channel friction only. Entrance, exit, bend, and manifold losses can add 20–50%.</li>
+<li>Contact resistance values are mid-range estimates by TIM type, not measured. Override them when real data is available.</li>
+<li>The Shah &amp; London laminar Nusselt table extends only to aspect ratio 8. Above that, values are interpolated toward the parallel-plate limit and flagged as approximate.</li>
+<li>Flow is assumed uniformly distributed across channels. Real cold plates suffer maldistribution; verify in CFD.</li>
+<li>The 45° spreading rule setting the fin footprint is a widely used engineering heuristic, not an exact result.</li>
+<li>Volumetric resistance figures used to screen air cooling are engineering estimates.</li>
+<li>Air heat sink geometry sizing is not implemented in this version.</li>
+</ul>
+<footer>Generated by Thermal Design Advisor. Validate all results in simulation before committing to hardware.</footer>
+</div></body></html>

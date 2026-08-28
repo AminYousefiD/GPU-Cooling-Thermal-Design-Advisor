@@ -29,11 +29,28 @@ FLUIDS = {
 # R_contact is an AREA-SPECIFIC contact resistance in cm2.K/W, applied
 # at EACH interface.
 #
-# ESTIMATE — see DATA_GAPS.md section 1.1. These are plausible mid-range
-# figures, not sourced values. They dominate R_cs for high-conductivity
-# TIMs, so they are the highest-priority number to verify against vendor
-# data (Indium Corporation, Honeywell, Shin-Etsu publish interfacial
-# data at specified mounting pressures).
+# The value depends on the ATTACH METHOD, not just the material:
+#
+#   Pressed interface (paste, pad, graphite)
+#       Two nominally flat surfaces held together by clamping force.
+#       Air remains trapped in the surface roughness, and that trapped
+#       air is what creates the contact resistance. Values here are
+#       meaningful and can rival or exceed the bulk term.
+#
+#   Wetted interface (liquid metal)
+#       The material wets both surfaces, displacing most trapped air,
+#       but no metallurgical bond forms. Contact resistance is much
+#       lower than a pressed joint but not negligible.
+#
+#   Metallurgical bond (solder)
+#       The material melts and bonds to both surfaces. There is no
+#       trapped air to displace, so contact resistance is small and
+#       should NOT dominate R_cs. Treating a reflowed solder joint like
+#       a pressed interface overstates the interface term substantially.
+#
+# ESTIMATE — see DATA_GAPS.md section 1.1. These remain engineering
+# estimates rather than vendor-measured values, and real figures depend
+# on surface finish, flatness, mounting pressure, and void fraction.
 # ----------------------------------------------------------------------
 
 TIM_LIBRARY = {
@@ -42,6 +59,7 @@ TIM_LIBRARY = {
         "k": 8.0,
         "typical_BLT_mm": 0.05,
         "R_contact": 0.10,
+        "attach": "pressed",
         "note": "Standard consumer choice. Degrades via pump-out over "
                 "thermal cycles — check end-of-life margin.",
     },
@@ -50,6 +68,7 @@ TIM_LIBRARY = {
         "k": 12.5,
         "typical_BLT_mm": 0.04,
         "R_contact": 0.08,
+        "attach": "pressed",
         "note": "Better filler loading. Same pump-out concern.",
     },
     "pad": {
@@ -57,6 +76,7 @@ TIM_LIBRARY = {
         "k": 5.0,
         "typical_BLT_mm": 0.25,
         "R_contact": 0.15,
+        "attach": "pressed",
         "note": "Thick bond line dominates. Chosen for compliance and "
                 "ease of assembly, not performance.",
     },
@@ -64,23 +84,30 @@ TIM_LIBRARY = {
         "name": "Liquid metal",
         "k": 73.0,
         "typical_BLT_mm": 0.02,
-        "R_contact": 0.02,
-        "note": "Electrically conductive — shorting risk if it migrates. "
-                "Not compatible with bare aluminium.",
+        "R_contact": 0.005,
+        "attach": "wetted",
+        "note": "Wets both surfaces so little air remains trapped, but no "
+                "metallurgical bond forms. Electrically conductive — "
+                "shorting risk if it migrates. Not compatible with bare "
+                "aluminium.",
     },
     "solder": {
         "name": "Solder TIM (sTIM)",
         "k": 55.0,
         "typical_BLT_mm": 0.08,
-        "R_contact": 0.01,
+        "R_contact": 0.001,
+        "attach": "metallurgical",
         "note": "Metallurgical bond, excellent and stable. Requires "
-                "reflow — not field-replaceable.",
+                "reflow — not field-replaceable. Because the joint is "
+                "bonded rather than pressed, the contact term is small "
+                "and the bulk conduction through the layer dominates.",
     },
     "graphite": {
         "name": "Graphite sheet",
         "k": 15.0,
         "typical_BLT_mm": 0.10,
         "R_contact": 0.12,
+        "attach": "pressed",
         "note": "Highly anisotropic; in-plane conductivity is far higher "
                 "than through-plane. Stable over life.",
     },

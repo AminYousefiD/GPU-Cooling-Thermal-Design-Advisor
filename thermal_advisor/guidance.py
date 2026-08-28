@@ -314,9 +314,13 @@ TIM_SELECT = Guide(
     why="Air conducts at 0.026 W/m·K. Even a few microns of trapped air is "
         "a severe resistance. The choice between paste and solder can be "
         "worth more than ten degrees at high power.",
-    how="R_cs = R_contact,die + BLT/(k_TIM × A) + R_contact,sink. Note there "
-        "are TWO contact resistances — one at each interface — plus the "
-        "bulk conduction through the material itself.",
+    how="R_cs = R_contact,die + BLT/(k_TIM × A) + R_contact,sink. Note "
+        "there are TWO contact resistances — one at each interface — plus "
+        "the bulk conduction through the material itself.\n\n"
+        "Attach method sets the contact term:\n"
+        "  pressed        paste, pad, graphite — air trapped in roughness\n"
+        "  wetted         liquid metal — wets both faces, no bond\n"
+        "  metallurgical  solder — bonded, minimal contact resistance",
     ranges=[
         ("Paste, k ≈ 8", "Standard, serviceable, degrades by pump-out"),
         ("Liquid metal, k ≈ 73", "Excellent but electrically conductive — "
@@ -324,9 +328,15 @@ TIM_SELECT = Guide(
         ("Solder, k ≈ 55", "Metallurgical bond, stable over life, but "
                            "requires reflow and is not field-replaceable"),
     ],
-    warning="For thin high-conductivity TIMs the CONTACT terms dominate, not "
-            "the bulk. At that point surface flatness and mounting pressure "
-            "matter more than the conductivity number on the datasheet.",
+    warning="The contact term depends on the ATTACH METHOD, not just the "
+            "material. A pressed interface (paste, pad, graphite) traps air "
+            "in the surface roughness, and that trapped air is what creates "
+            "the resistance — there, surface flatness and mounting pressure "
+            "matter more than the datasheet conductivity. A reflowed solder "
+            "joint is a metallurgical bond with no trapped air to displace, "
+            "so its contact term should be small and the bulk conduction "
+            "through the layer dominates. Treating solder like a pressed "
+            "interface substantially overstates the interface resistance.",
 )
 
 BLT = Guide(

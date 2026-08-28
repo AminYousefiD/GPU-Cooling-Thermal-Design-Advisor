@@ -28,27 +28,33 @@ These change the answer materially. Fix these before publishing.
 
 ## 1.1 TIM contact resistance
 
+**REVISED following industry review — see note at the end of this
+section.**
+
 **Current values** (`data.py :: TIM_LIBRARY`, field `R_contact`)
 
-| TIM | Value used | cm²·K/W per interface |
+| TIM | cm²·K/W per interface | Attach method |
 |---|---|---|
-| Thermal paste | 0.10 | |
-| Premium paste | 0.08 | |
-| Thermal pad | 0.15 | |
-| Liquid metal | 0.02 | |
-| Solder | 0.01 | |
-| Graphite | 0.12 | |
+| Thermal paste | 0.10 | pressed |
+| Premium paste | 0.08 | pressed |
+| Thermal pad | 0.15 | pressed |
+| Graphite | 0.12 | pressed |
+| Liquid metal | 0.005 | wetted |
+| Solder | 0.001 | metallurgical |
 
-**Impact:** HIGH. Applied at two interfaces, so it doubles. For a
-high-conductivity TIM the contact terms exceed the bulk term — meaning
-this estimate dominates R_cs entirely.
+**Impact:** MEDIUM-HIGH for pressed interfaces, LOW for bonded ones.
+Applied at two interfaces, so it doubles. For a pressed interface with a
+thin high-conductivity material, the contact terms can rival the bulk
+term. For a bonded joint they should not.
 
-**Confidence:** LOW. These are plausible mid-range figures I generated,
-not sourced values.
+**Confidence:** LOW for the absolute values, MEDIUM-HIGH for the relative
+ordering between attach methods. These remain engineering estimates, not
+vendor-measured data.
 
 **Why it is hard:** contact resistance is not a material property. It
-depends on surface roughness, flatness, mounting pressure, and how the
-TIM was applied. Datasheets often quote bulk conductivity only.
+depends on surface roughness, flatness, mounting pressure, void
+fraction, and how the material was applied. Datasheets usually quote
+bulk conductivity only.
 
 **Where to look:**
 - Indium Corporation datasheets — they publish interfacial data
@@ -56,11 +62,50 @@ TIM was applied. Datasheets often quote bulk conductivity only.
 - Shin-Etsu thermal datasheets
 - Remsburg, *Thermal Design of Electronic Equipment*, contact resistance
   chapter
-- Ask Ali: what does AMD assume for solder TIM interfacial resistance?
 
-**How to improve:** either measure it (JEDEC JESD51-14 dual interface
-gives you R_jc; back out contact from a known BLT), or take vendor data
-at a specified mounting pressure.
+**How to improve:** measure it (JEDEC JESD51-14 dual-interface gives
+R_jc; back out the contact term from a known BLT), or take vendor data at
+a specified mounting pressure.
+
+---
+
+### Revision note — attach method matters
+
+The original model applied a single per-interface contact resistance
+regardless of how the TIM was attached. Solder was assigned
+0.01 cm²·K/W, which made the contact terms 73% of R_cs.
+
+An industry contact reviewing the tool pointed out that for a properly
+bonded solder TIM1, the contact resistance should not dominate the
+case-to-sink term — and that a result showing otherwise suggests
+checking the setup rather than accepting the number.
+
+That is correct, and the reasoning is physical. Contact resistance
+exists because air is trapped in the roughness between two surfaces
+pressed together. A reflowed solder joint is a metallurgical bond: the
+material melts and bonds to both faces, so there is no trapped air to
+displace. Treating it like a pressed interface overstates the term
+substantially.
+
+The model now scales the contact term by attach method:
+
+| | Contact share of R_cs | Predicted Tj | vs CFD (57.84 °C) |
+|---|---|---|---|
+| Before | 73% | 59.97 °C | +2.13 °C (3.7%) |
+| After | 22% | 58.64 °C | +0.80 °C (1.4%) |
+
+**A caution on reading that improvement.** The CFD model represented the
+TIM as a solid body with coupled interfaces, which implicitly assumes a
+perfect bond and no contact resistance at all. The revision therefore
+made the analytical model and the CFD model consistent in their physical
+assumption. The closer agreement reflects that consistency rather than
+independently demonstrating higher accuracy.
+
+The remaining gap in the model is that TIM1 (die to lid or cold plate)
+and TIM2 (lid to cold plate) are collapsed into a single layer. A
+package with an integrated heat spreader has two distinct interfaces
+with different attach methods, and the tool does not currently
+distinguish them.
 
 ---
 
